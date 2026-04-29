@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Professional Certification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --qa-teal: #14b8a6;
+            --qa-slate: #334155;
+            --bg-dark: #0f172a;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(51, 65, 85, 0.2) 0px, transparent 50%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .option-card:hover {
+            background: rgba(20, 184, 166, 0.1);
+            border-color: var(--qa-teal);
+            transform: translateY(-2px);
+        }
+        .progress-fill { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        @keyframes pulse-audio {
+            0% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.2); }
+            100% { transform: scaleY(0.5); }
+        }
+        .audio-bar {
+            width: 3px; height: 15px; background: var(--qa-teal);
+            animation: pulse-audio 0.6s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container" class="w-full max-w-4xl p-6 relative">
+        
+        <!-- Controls -->
+        <div class="absolute top-4 right-4 flex gap-3 z-50">
+            <button id="toggle-music" onclick="toggleMusic()" class="glass p-3 hover:bg-white/10 transition" title="Музыка">
+                <div class="flex items-end gap-0.5 h-5">
+                    <div class="audio-bar" style="animation-delay: 0s;"></div>
+                    <div class="audio-bar" style="animation-delay: 0.1s;"></div>
+                    <div class="audio-bar" style="animation-delay: 0.2s;"></div>
+                </div>
+            </button>
+            <button id="toggle-voice" onclick="toggleVoice()" class="glass p-3 hover:bg-white/10 transition" title="Озвучка">
+                <svg id="voice-icon" class="w-5 h-5 text-teal-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.693-3.707a1 1 0 011.104-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.983 5.983 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.984 3.984 0 00-1.172-2.828 1 1 0 010-1.415z"></path></svg>
+            </button>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="screen-start" class="glass p-10 text-center">
+            <div class="w-20 h-20 bg-teal-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h1 class="text-4xl font-bold mb-4">QA Specialist Quiz</h1>
+            <p class="text-slate-400 mb-8">Проверьте свои навыки обеспечения качества ПО и получите сертификат.</p>
+            
+            <div class="max-w-sm mx-auto space-y-4">
+                <input type="text" id="full-name" placeholder="Введите Имя и Фамилия" class="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 outline-none focus:border-teal-500 transition text-white">
+                <button onclick="startApp()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95">
+                    Начать тестирование
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="screen-quiz" class="hidden glass p-8 relative">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h2 class="text-teal-400 font-bold text-sm tracking-widest uppercase mb-1">Quality Assurance Exam</h2>
+                    <div class="text-2xl font-bold">Вопрос <span id="q-idx">1</span> <span class="text-slate-600">/ 15</span></div>
+                </div>
+                <div class="text-3xl font-bold text-teal-400" id="timer-label">20</div>
+            </div>
+            
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mb-8 overflow-hidden">
+                <div id="progress-bar" class="progress-fill h-full bg-teal-500" style="width: 0%"></div>
+            </div>
+
+            <div id="question-box">
+                <p id="question-text" class="text-xl md:text-2xl font-medium mb-8"></p>
+                <div id="options-list" class="grid grid-cols-1 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="screen-final" class="hidden glass p-10 text-center">
+            <div id="res-icon" class="mb-6"></div>
+            <h2 class="text-3xl font-bold mb-2">Тест завершен!</h2>
+            <p id="res-stats" class="text-slate-400 mb-4"></p>
+            <p id="res-comment" class="text-2xl font-bold mb-10 italic"></p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button id="dl-btn" onclick="generatePDF()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-4 px-8 rounded-xl transition">
+                    Скачать Сертификат
+                </button>
+                <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 py-4 px-8 rounded-xl transition font-bold">
+                    Заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Cert -->
+    <div class="fixed -left-[4000px]">
+        <div id="cert-pdf" style="width: 1123px; height: 794px; background: white; padding: 80px; position: relative; color: #1e293b;">
+            <div style="position: absolute; inset: 20px; border: 15px solid #14b8a6;"></div>
+            <div style="position: absolute; inset: 45px; border: 2px solid #334155;"></div>
+            <div style="text-align: center; position: relative;">
+                <h1 style="font-size: 70px; font-weight: 800; margin: 0; color: #0f172a;">CERTIFICATE</h1>
+                <p style="font-size: 20px; letter-spacing: 10px; color: #64748b; margin-bottom: 60px;">OF QUALITY ASSURANCE EXCELLENCE</p>
+                <p style="font-size: 24px; color: #94a3b8; font-style: italic;">This is to certify that</p>
+                <h2 id="pdf-name" style="font-size: 50px; color: #14b8a6; border-bottom: 2px solid #e2e8f0; display: inline-block; padding: 10px 60px; margin-bottom: 40px;">Name</h2>
+                <p style="font-size: 24px; color: #475569; max-width: 800px; margin: 0 auto 40px auto;">
+                    Has successfully passed the QA professional test with a score of <strong id="pdf-score">0/15</strong>.
+                </p>
+                <div style="background: #f1f5f9; padding: 25px; border-radius: 20px; display: inline-block;">
+                    <p id="pdf-comment" style="font-size: 28px; font-weight: 700; color: #1e293b; margin: 0;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            { q: "Что такое 'Регрессионное тестирование'?", a: ["Тестирование нового функционала", "Проверка, что старый код не сломался", "Тестирование производительности", "Стихийное тестирование"], c: 1 },
+            { q: "Какое тестирование проводится без доступа к коду?", a: ["White Box", "Grey Box", "Black Box", "Unit Testing"], c: 2 },
+            { q: "Что находится на самом нижнем уровне пирамиды тестирования?", a: ["UI Tests", "Integration Tests", "Unit Tests", "E2E Tests"], c: 2 },
+            { q: "Что такое 'Smoke Testing'?", a: ["Полная проверка системы", "Проверка критического функционала после билда", "Нагрузочное тестирование", "Проверка безопасности"], c: 1 },
+            { q: "Баг — это...", a: ["Ожидаемое поведение", "Документация", "Отклонение фактического результата от ожидаемого", "Ошибка пользователя"], c: 2 },
+            { q: "Жизненный цикл бага (Bug Life Cycle) начинается со статуса:", a: ["In Progress", "Fixed", "New", "Verified"], c: 2 },
+            { q: "Какое тестирование проверяет удобство использования приложения?", a: ["Functional", "Usability", "Security", "Reliability"], c: 1 },
+            { q: "Что такое 'Boundary Value Analysis'?", a: ["Стресс-тест", "Анализ граничных значений", "Проверка базы данных", "Тестирование интерфейса"], c: 1 },
+            { q: "Кто обычно пишет Unit-тесты?", a: ["QA Engineer", "Project Manager", "Developer", "Client"], c: 2 },
+            { q: "В какой методологии тестирование идет параллельно разработке?", a: ["Waterfall", "Agile", "V-Model", "Spiral"], c: 1 },
+            { q: "Severity (Серьезность) бага определяет:", a: ["Когда баг нужно исправить", "Сложность нахождения", "Влияние бага на систему", "Желание клиента"], c: 2 },
+            { q: "Тестирование API обычно относится к уровню:", a: ["Unit", "Service / Integration", "UI", "Manual"], c: 1 },
+            { q: "Что такое 'Positive Testing'?", a: ["Тестирование при хорошем настроении", "Использование корректных данных", "Использование ошибочных данных", "Автоматизированное тестирование"], c: 1 },
+            { q: "Что проверяет нагрузочное тестирование (Load Testing)?", a: ["Логику программы", "Поведение системы под ожидаемой нагрузкой", "Уязвимости", "Цветовую гамму"], c: 1 },
+            { q: "Может ли тестирование доказать отсутствие багов?", a: ["Да", "Нет, только их наличие", "Только в маленьких программах", "Только автоматизация"], c: 1 }
+        ];
+
+        let state = { cur: 0, score: 0, name: "", timer: 20, timerId: null, voice: true, music: false, audio: null };
+
+        function toggleVoice() { state.voice = !state.voice; document.getElementById('voice-icon').style.color = state.voice ? '#2dd4bf' : '#64748b'; if(!state.voice) speechSynthesis.cancel(); }
+        function speak(t) { if(!state.voice) return; speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); m.lang = 'ru-RU'; speechSynthesis.speak(m); }
+        function toggleMusic() { state.music = !state.music; if(state.music) startMusic(); else if(state.osc) state.osc.stop(); }
+        function startMusic() { if(!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)(); const ctx = state.audio; const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(150, ctx.currentTime); g.gain.setValueAtTime(0.02, ctx.currentTime); o.connect(g); g.connect(ctx.destination); o.start(); state.osc = o; }
+
+        function startApp() {
+            const n = document.getElementById('full-name').value.trim();
+            if(!n) return alert("Введите имя!");
+            state.name = n;
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            loadQ();
+        }
+
+        function loadQ() {
+            if(state.cur >= QUESTIONS.length) return finish();
+            const q = QUESTIONS[state.cur];
+            document.getElementById('q-idx').innerText = state.cur + 1;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-bar').style.width = `${(state.cur / QUESTIONS.length) * 100}%`;
+            
+            const l = document.getElementById('options-list');
+            l.innerHTML = '';
+            q.a.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = "option-card w-full text-left p-4 rounded-xl hover:bg-teal-500/10 transition";
+                b.innerHTML = `<span class="text-teal-400 font-bold mr-3">${i+1}.</span> ${opt}`;
+                b.onclick = () => select(i);
+                l.appendChild(b);
+            });
+            speak(q.q);
+            resetT();
+        }
+
+        function resetT() {
+            clearInterval(state.timerId);
+            state.timer = 20;
+            updateT();
+            state.timerId = setInterval(() => { state.timer--; updateT(); if(state.timer<=0) select(-1); }, 1000);
+        }
+
+        function updateT() {
+            const el = document.getElementById('timer-label');
+            el.innerText = state.timer;
+            el.style.color = state.timer <= 5 ? '#ef4444' : '#14b8a6';
+        }
+
+        function select(idx) {
+            clearInterval(state.timerId);
+            if(idx === QUESTIONS[state.cur].c) state.score++;
+            state.cur++;
+            loadQ();
+        }
+
+        function finish() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-final').classList.remove('hidden');
+            
+            let com = "", col = "", ico = "";
+            if(state.score <= 5) { com = "боже чел надо подтянуть знания"; col = "text-red-400"; ico = "❌"; }
+            else if(state.score <= 10) { com = "ты оказывается что-то знаешь 🫪"; col = "text-teal-400"; ico = "🔍"; }
+            else { com = "легенда тестирования 🙌🏻"; col = "text-teal-300"; ico = "👑"; }
+
+            document.getElementById('res-icon').innerHTML = `<div class="text-6xl">${ico}</div>`;
+            document.getElementById('res-stats').innerText = `Верно ответов: ${state.score} / 15`;
+            document.getElementById('res-comment').innerText = com;
+            document.getElementById('res-comment').className = `text-2xl font-bold mb-10 italic ${col}`;
+            
+            if(state.score < 5) {
+                document.getElementById('dl-btn').innerText = "Недостаточно баллов";
+                document.getElementById('dl-btn').disabled = true;
+                document.getElementById('dl-btn').classList.add('opacity-50');
+            }
+            speak(`Тест завершен. Твой результат ${state.score}. ${com}`);
+        }
+
+        async function generatePDF() {
+            const btn = document.getElementById('dl-btn');
+            btn.innerText = "Подготовка..."; btn.disabled = true;
+
+            document.getElementById('pdf-name').innerText = state.name;
+            document.getElementById('pdf-score').innerText = `${state.score} / 15`;
+            document.getElementById('pdf-comment').innerText = document.getElementById('res-comment').innerText;
+
+            try {
+                const canvas = await html2canvas(document.getElementById('cert-pdf'), { scale: 2 });
+                const pdf = new jspdf.jsPDF('l', 'mm', 'a4');
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210);
+                pdf.save(`QA_Certificate_${state.name}.pdf`);
+                btn.innerText = "Скачано!";
+            } catch(e) { btn.innerText = "Ошибка"; btn.disabled = false; }
+        }
+    </script>
+</body>
+</html>
